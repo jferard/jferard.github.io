@@ -1,0 +1,205 @@
+body {
+    background-color: var(--grist-theme-bg-default, #ffffff);
+    color: var(--grist-theme-text, #111827);
+    font-family: var(--grist-font-family, -apple-system, BlinkMacSystemFont, Segoe UI, Liberation Sans, Helvetica, Arial, sans-serif, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol);
+    font-size: var(--grist-medium-font-size, 13px);
+    margin: 0;
+    padding: 16px;
+}
+
+#status {
+    font-size: 0.9rem;
+    color: #666;
+    margin-bottom: 12px;
+}
+
+.nice-btn {
+    background-color: #2563eb; /* Modern blue */
+    color: white;
+    font-weight: 600;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+/* Darkens slightly when hovered */
+.nice-btn:hover {
+    background-color: #1d4ed8;
+}
+
+/* Presses down slightly when clicked */
+.nice-btn:active {
+    transform: scale(0.98);
+}
+
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #ddd;
+}
+
+table {
+    table-layout: fixed;
+    border-collapse: collapse;
+    width: 100%; min-width: 82rem;
+}
+
+th, td {
+    border: 1px solid #d0d7de;
+    padding: 8px 10px;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: break-word;
+    border-bottom: 1px solid #eee;
+}
+
+th {
+    background: var(--grist-theme-table-header-bg, #f6f8fa);
+    vertical-align: top;
+}
+
+.col-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.filter {
+    position: relative;
+}
+
+.filter summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 2px 6px;
+    border: 1px solid #d0d7de;
+    border-radius: 4px;
+    background: var(--grist-theme-bg-default, #ffffff);
+    font-weight: 500;
+    user-select: none;
+}
+
+.filter summary::-webkit-details-marker {
+    display: none;
+}
+
+.filter[data-active="true"] summary {
+    border-color: #0969da;
+    color: #0969da;
+}
+
+.menu {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 4px);
+    z-index: 10;
+    min-width: 170px;
+    max-height: 220px;
+    overflow: auto;
+    background: var(--grist-theme-bg-default, #ffffff);
+    border: 1px solid #d0d7de;
+    border-radius: 6px;
+    padding: 8px;
+    box-shadow: 0 8px 24px rgba(140, 149, 159, 0.2);
+    font-weight: 400;
+}
+
+.menu-actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 6px;
+}
+
+.menu label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 0;
+    cursor: pointer;
+}
+
+.menu label:has(input:disabled) {
+    color: #57606a;
+    cursor: not-allowed;
+}
+
+tr[hidden] {
+    display: none;
+}
+
+.hover-item {
+    position: relative;
+    cursor: default;
+    text-decoration: underline dotted;
+}
+
+.hover-item:hover::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: 125%;
+    left: 50%;
+    transform: translateX(-50%);
+    color: var(--grist-theme-bg-default, #ffffff);
+    background-color: var(--grist-theme-text, #111827);
+    padding: 4px 8px;
+    border-radius: 4px;
+    white-space: normal;
+    overflow-wrap: break-word;
+    z-index: 10;
+}
+
+.info-col {
+    text-align: center;
+    padding: 0;
+    margin: 0;
+}
+
+.info-trigger {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 1.1rem;
+}
+
+/* Centered Window */
+.info-window {
+    color: var(--grist-theme-bg-default, #ffffff);
+    background-color: var(--grist-theme-text, #111827);
+    width: 30rem;
+    padding: 4px 8px;
+    border-radius: 10px;
+    white-space: normal;
+    overflow-wrap: break-word;
+    z-index: 10;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+}
+
+.info-window::backdrop {
+    background: rgba(15, 23, 42, 0.35);
+}
+
+.info-window-content {
+    padding: 4px;
+}
+
+.info-window-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--grist-theme-bg-default, #ffffff);
+}
+
+#close-window-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 1rem;
+    color: var(--grist-theme-bg-default, #ffffff);
+}

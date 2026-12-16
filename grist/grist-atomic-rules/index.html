@@ -4,62 +4,112 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Grist Custom Widget</title>
-  <style>
-    body {
-      background-color: var(--grist-theme-bg-default, #ffffff);
-      color: var(--grist-theme-text, #111827);
-      font-family: system-ui, -apple-system, sans-serif;
-      margin: 0;
-      padding: 16px;
-    }
-
-    #status {
-      font-size: 0.9rem;
-      color: #666;
-      margin-bottom: 12px;
-    }
-
-    .nice-btn {
-      background-color: #2563eb; /* Modern blue */
-      color: white;
-      font-family: system-ui, -apple-system, sans-serif;
-      font-size: 16px;
-      font-weight: 600;
-      padding: 12px 24px;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-      transition: background-color 0.2s ease, transform 0.1s ease;
-    }
-
-    /* Darkens slightly when hovered */
-    .nice-btn:hover {
-      background-color: #1d4ed8;
-    }
-
-    /* Presses down slightly when clicked */
-    .nice-btn:active {
-      transform: scale(0.98);
-    }
-  </style>
-
+  <link rel="stylesheet" href="./garules-widget.css">
   <script src="https://docs.getgrist.com/grist-plugin-api.js"></script>
-  <script src="https://jferard.github.io/grist/grist-atomic-rules/grist_rules.js"></script>
+  <script src="./grist_rules.js"></script>
 </head>
 <body>
   <div id="status">Initializing widget...</div>
   <div id="app">
     <h1>Grist Atomic Rules</h1>
-    <p>Click on the "Export" button to generate atomic rules document.</p>
-    <p>An atomic rule:</p>
-    <ul>
-      <li>concerns one right (CRUD) and only one</li>
-      <li>has a condition that does not contain any of `or`, `in` or `not in` operators</li>
-      <li>separates what concerns the user from what concerns the record</li>
-    </ul>
-    <button class="nice-btn" id="export">Export</button>
+    <p id="rules-count">Rules</p>
+    <p>Click on the "Export" button to generate atomic rules document.
+      <button class="nice-btn" id="export">Export</button>
+    </p>
+
+    <div id="table-container">
+      <table id="atomic-rules-table">
+        <caption>Document Atomic Rules</caption>
+        <colgroup>
+          <col style="width: 2rem;">
+          <col style="width: 18rem;">
+          <col style="width: 6rem;">
+          <col style="width: 9rem;">
+          <col style="width: 9rem;">
+          <col style="width: 18rem;">
+          <col style="width: 6rem;">
+          <col style="width: 8rem;">
+          <col style="width: 8rem;">
+        </colgroup>
+        <thead>
+        <tr>
+          <th class="info-col" aria-label="Parent Rule"></th>
+          <th data-filter="user">User</th>
+          <th data-filter="action">Action</th>
+          <th data-filter="table">Table</th>
+          <th data-filter="column">Column</th>
+          <th data-filter="expression">Expression</th>
+          <th data-filter="status">Status</th>
+          <th data-filter="memo">Memo</th>
+          <th data-filter="linter">Linter</th>
+        </tr>
+        </thead>
+        <tbody>
+        </tbody>
+      </table>
+
+      <!-- Centered Modal Window -->
+      <dialog id="center-info-window" class="info-window">
+        <div class="info-window-content">
+          <div class="info-window-header">
+            <span class="badge">Parent rule of the current row</span>
+            <button type="button" id="close-window-btn" aria-label="Close">✕</button>
+          </div>
+          <div id="info-window-body"></div>
+        </div>
+      </dialog>
+
+
+    </div>
   </div>
+
+  <template id="row-detail-tpl">
+    <p><strong>Table:</strong>&nbsp;<span></span></p>
+    <p><strong>Columns:</strong>&nbsp;<span></span></p>
+    <p><strong>Condition:</strong>&nbsp;<span></span></p>
+    <p><strong>Permissions:</strong>&nbsp;<span></span></p>
+  </template>
+
+  <template id="acl-row-tpl">
+    <tr>
+      <td class="info-col" data-field="parent">
+        <button type="button" class="info-trigger" aria-label="Parent of the current rule" data-row="">
+          ⬆️
+        </button>
+      </td>
+      <td data-field="user"></td>
+      <td data-field="action"></td>
+      <td data-field="table"></td>
+      <td data-field="column"></td>
+      <td data-field="expression"></td>
+      <td data-field="status"></td>
+      <td data-field="memo"></td>
+      <td data-field="linter"></td>
+      <td data-field="parent" class="info-col">
+    </tr>
+  </template>
+
+  <template id="column-filter-tpl">
+    <div class="col-head">
+      <span class="col-title"></span>
+      <details class="filter">
+        <summary>Filter</summary>
+        <div class="menu">
+          <div class="menu-actions">
+            <button type="button" data-action="all">All</button>
+            <button type="button" data-action="clear">Clear</button>
+          </div>
+        </div>
+      </details>
+    </div>
+  </template>
+
+  <template id="column-filter-item-tpl">
+    <label>
+      <input type="checkbox" checked />
+      <span class="item-text"></span>
+    </label>
+  </template>
 
   <script>
     const statusEl = document.getElementById('status');
@@ -68,16 +118,44 @@
       requiredAccess: 'full'
     });
 
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', async () => {
       statusEl.style.display = "none";
-      if (typeof window.grrules === 'undefined') {
+      if (typeof window.garules === 'undefined') {
         console.warn('garules.js was not found on window.');
+        return
       }
 
       const button = document.getElementById('export');
+
+      const factory = new garules.RulesFactory();
+      const atomicRules = await factory.createAtomicRules(grist.docApi);
+
       button.addEventListener('click', () => {
-        garules.exportRules(grist.docApi);
-      })
+        const exporter = new garules.RowsFactory();
+        const rowsWithHeader = exporter.atomicRulesToCSVRows(atomicRules);
+        garules.exportRules(rowsWithHeader);
+      });
+
+      const pageHandler = new garules.GARHTMLPageHandler(document, atomicRules);
+      pageHandler.showSummary();
+      pageHandler.addRulesToTable();
+      pageHandler.addFilters();
+      pageHandler.addParentRules();
+
+      document.addEventListener("click", (event) => {
+        const target = event.target;
+        if (!target) {
+          return;
+        }
+
+        const openFilters = document.querySelectorAll("details.filter[open]");
+        openFilters.forEach((details) => {
+          // If the click happened outside this <details> element, close it
+          if (!details.contains(target)) {
+            details.open = false;
+          }
+        });
+      });
     });
   </script>
 </body>
